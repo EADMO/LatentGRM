@@ -9,7 +9,7 @@ LatentGRM compresses explicit evaluation traces into latent chains and learns to
 - **Semantic Chunking** partitions reasoning traces using rubric structure and linguistic boundaries.
 - **Two-stage training** learns an encoder-decoder system, then trains the reward model with latent supervision and preference labels.
 - **Latent inference** supports single judgments and multi-vote evaluation with an optimized vLLM backend.
-- **Latent interpretation** initializes an interpreter from the Stage 1 decoder to reconstruct explicit reasoning from latent states.
+- **Latent interpretation** initializes an independent interpreter from an untouched pretrained Qwen3-8B base model (distinct from Stage 1/2 weights) to reconstruct explicit reasoning from latent states.
 
 ## Installation
 
@@ -107,14 +107,14 @@ Results and metric summaries are written to `outputs/evaluation/<benchmark>/Late
 
 ## Optional Interpreter
 
-The optional interpreter is initialized from the Stage 1 decoder at `outputs/LatentGRM-8B/decoder/hf/` and learns to reconstruct explicit reasoning from the joint encoder's latent states. After completing Stage 1 and exporting its latent targets, run:
+The optional interpreter is initialized from the untouched pretrained `models/Qwen3-8B` base model (without any Stage 1 or Stage 2 task weights) and learns an independent LoRA adapter to reconstruct explicit reasoning from saved latent states. After completing Stage 1 and exporting its latent targets, run:
 
 ```bash
 conda activate latentgrm-train
 CUDA_VISIBLE_DEVICES=0,1,2,3,4,5,6,7 bash scripts/train_interpreter.sh
 ```
 
-The launcher uses the Stage 1 decoder for both model weights and tokenization. Set `DECODER_MODEL` only when the decoder was exported to another directory. Outputs are saved under `outputs/interpreter/stage1-decoder/model/`.
+The default launcher uses `models/Qwen3-8B` for both frozen base weights and tokenization, saving outputs under `outputs/interpreter/Qwen3-8B/model/`. To use Qwen3-4B instead, set `BASE_MODEL=models/Qwen3-4B` when launching the script.
 
 See [Interpreter](docs/interpreter.md) for training settings, reconstruction, latent controls, and fidelity metrics.
 

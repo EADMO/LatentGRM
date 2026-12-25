@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Initialize the latent interpreter from the Stage 1 decoder."""
+"""Initialize the latent interpreter from an untouched pretrained Qwen3 base model."""
 
 from __future__ import annotations
 
@@ -633,7 +633,7 @@ def limited(indices: list[int], maximum: int | None, seed: int) -> list[int]:
 
 
 def load_interpreter(paths: dict[str, str], tokenizer, args, adapter=None):
-    """Load the Stage 1 decoder with a new or trained interpreter LoRA."""
+    """Load the untouched pretrained base model with a new or trained interpreter LoRA."""
     dtype = torch.bfloat16 if args.bf16 else torch.float16
     base = AutoModelForCausalLM.from_pretrained(
         paths["base_model"],
@@ -647,7 +647,7 @@ def load_interpreter(paths: dict[str, str], tokenizer, args, adapter=None):
     embedding_count = base.get_input_embeddings().num_embeddings
     if embedding_count < len(tokenizer):
         raise ValueError(
-            f"Stage 1 decoder tokenizer exceeds model embeddings: "
+            f"Pretrained base tokenizer exceeds model embeddings: "
             f"embeddings={embedding_count}, tokenizer={len(tokenizer)}"
         )
     base.config.use_cache = False
@@ -681,7 +681,7 @@ def parse_args():
     parser.add_argument("--paths", default=str(ROOT / "configs/interpreter.json"))
     parser.add_argument(
         "--base-model",
-        help="Stage 1 decoder checkpoint directory; defaults to configs/interpreter.json.",
+        help="Pretrained Qwen3 base model directory (e.g., models/Qwen3-8B); defaults to configs/interpreter.json.",
     )
     parser.add_argument(
         "--split-file", default=str(ROOT / "outputs/backward_splits.json")

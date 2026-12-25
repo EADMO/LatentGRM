@@ -35,7 +35,7 @@ def parse_args():
     parser.add_argument("--paths", default=str(ROOT / "configs/interpreter.json"))
     parser.add_argument(
         "--base-model",
-        help="Override the Stage 1 decoder directory saved with the adapter.",
+        help="Override the pretrained base model directory saved with the adapter.",
     )
     parser.add_argument("--split-file", default=str(ROOT / "outputs/interpreter/split.json"))
     parser.add_argument("--adapter", required=True)

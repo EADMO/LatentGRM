@@ -1,6 +1,6 @@
 {
-  "base_model": "outputs/LatentGRM-8B/decoder/hf",
-  "tokenizer": "outputs/LatentGRM-8B/decoder/hf",
+  "base_model": "models/Qwen3-8B",
+  "tokenizer": "models/Qwen3-8B",
   "stage1_cache": "outputs/LatentGRM-8B/cache",
   "latent_soft_labels": "outputs/LatentGRM-8B/targets"
 }
